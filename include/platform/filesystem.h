@@ -7,8 +7,8 @@
 namespace pf
 {
 
-// The on-disk spelling of a lower-cased path relative to root (a folder ending in '/'). The Vita file system
-// ignores case, so the path is returned as it is.
+// Resolve lower-cased path components relative to root (a folder ending in '/') to their on-disk spelling.
+// Mixed-case components are preserved for paths, such as save-profile names, where guest case is significant.
 std::string resolveCase(const std::string& root, const std::string& path);
 
 // Total and free bytes of the volume that holds the folder; false if unknown.
