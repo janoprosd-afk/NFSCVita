@@ -50,6 +50,7 @@ uint32_t readLe32(const uint8_t* p)
     return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24;
 }
 
+#ifdef NFSU_VP6_NATIVE
 uint64_t nowUs()
 {
 #ifdef __vita__
@@ -59,6 +60,7 @@ uint64_t nowUs()
         std::chrono::steady_clock::now().time_since_epoch()).count());
 #endif
 }
+#endif
 
 void copyPlane(uint8_t* dst, int dstPitch, const uint8_t* src, int srcPitch, int width, int height, int border)
 {
@@ -76,6 +78,7 @@ void copyPlane(uint8_t* dst, int dstPitch, const uint8_t* src, int srcPitch, int
     }
 }
 
+#ifdef NFSU_VP6_NATIVE
 // Fills a plane's border around its picture, as copyPlane does.
 void fillBorder(uint8_t* dst, int pitch, int width, int height, int border)
 {
@@ -91,6 +94,7 @@ void fillBorder(uint8_t* dst, int pitch, int width, int height, int border)
         memcpy(dst + (border + height + row) * pitch, dst + (border + height - 1) * pitch, size_t(pitch));
     }
 }
+#endif
 
 struct Layout
 {
