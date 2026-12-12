@@ -150,6 +150,7 @@ class Discovery:
         self.objects = {}           # misaligned non-code addresses held by immediates -> instruction addresses
         s = self.code_section
         self.map = bytearray(max(s.virtual_size, s.raw_size) if s else 0)
+        self._accept_progress = 0
 
     # ---- decoding ------------------------------------------------------------------------------------------------
     def instruction(self, address):
@@ -442,6 +443,10 @@ class Discovery:
         for a, ins in function.items():
             if ins is None or a in self.code:
                 continue
+            self._accept_progress += 1
+            if self._accept_progress % 50000 == 0:
+                print('[discovery] accepted %d instructions across %d functions' %
+                      (self._accept_progress, len(self.entries)), flush=True)
             for k in range(ins.size):
                 if self.byte_class(a + k) in (START, BODY):
                     overlapped.add(self.instruction_at(a + k))
@@ -669,10 +674,15 @@ class Discovery:
         to overlap code reached from calls."""
         self.blacklist = {}
         for rounds in range(1, 30):
+            print('[discovery] round %d/29: starting' % rounds, flush=True)
             self.reset()
             self.closure([self.image.entry_point], 'entry point')
             self.closure(list(extra_entries), 'configured')
+            print('[discovery] round %d: initial pass found %d functions' %
+                  (rounds, len(self.entries)), flush=True)
             self.data_pointers = self.scan_data_pointers()
+            print('[discovery] round %d: scanned %d data-pointer targets' %
+                  (rounds, len(self.data_pointers)), flush=True)
             while True:
                 # Tail-call targets, then code immediates (they come from accepted code), then data dwords and the
                 # fields of misaligned objects. A candidate rejected earlier is checked again: new entries may end the
@@ -683,9 +693,13 @@ class Discovery:
                 for value, sites in self.object_fields().items():
                     self.data_pointers.setdefault(value, set()).update(sites)
                 new += self.closure(sorted(v for v in self.data_pointers if v not in self.entries), 'data pointer')
+                print('[discovery] round %d: +%d functions; total %d' %
+                      (rounds, new, len(self.entries)), flush=True)
                 if not new:
                     break
             no_return = self.find_no_return()
+            print('[discovery] round %d: no-return analysis found %d functions' %
+                  (rounds, len(no_return)), flush=True)
             self.drop_data_entries()
             bad = self.resolve_conflicts()
             for e in bad:
