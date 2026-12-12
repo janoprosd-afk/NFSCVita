@@ -1,6 +1,8 @@
 #include <platform/filesystem.h>
 #include <psp2/io/devctl.h>
+#include <dirent.h>
 #include <cstring>
+#include <strings.h>
 
 namespace pf
 {
