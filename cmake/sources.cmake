@@ -119,7 +119,6 @@ set(NFSU_GAME_PORT_SOURCES
   src/nfsc/jdlz_native.cpp
   src/nfsc/scenery_natives.cpp
   src/nfsc/frame_natives.cpp
-  src/nfsc/flush_offload.cpp
   src/nfsc/pad.cpp
   src/nfsc/texturepacks.cpp
   src/nfsc/widescreen.cpp
@@ -128,6 +127,8 @@ set(NFSU_GAME_PORT_SOURCES
 # Runtime sources that include headers generated from the game binary (nfsc_layout.h).
 set(NFSU_GENERATED_HEADER_SOURCES
   src/lib/memmap.cpp
+  # Includes nfsc_reloc.h, emitted by the NFSC.exe recompiler.
+  src/nfsc/flush_offload.cpp
 )
 
 # Runtime sources that build without the generated code (the CI runtime check).
