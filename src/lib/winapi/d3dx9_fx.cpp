@@ -384,9 +384,9 @@ class FxEffect : public Object, public EffectPass
 {
 public:
     FxEffect(Object* device, Object* pool, const std::string& name)
-        :   Object(KindFxEffect), m_device(device), m_pool(pool), m_name(name), m_family(familyOf(name)),
-            m_fe(name == "IDI_FE_FX"),
-            m_consoleBrightness(name == "IDI_WORLDNORMALMAP_FX" || name == "IDI_WATERSHADER_FX" ? 1.9f : 2.0f)
+        :   Object(KindFxEffect), m_fe(name == "IDI_FE_FX"),
+            m_consoleBrightness(name == "IDI_WORLDNORMALMAP_FX" || name == "IDI_WATERSHADER_FX" ? 1.9f : 2.0f),
+            m_device(device), m_pool(pool), m_name(name), m_family(familyOf(name))
     {
         if (m_device)
             m_device->addRef();
