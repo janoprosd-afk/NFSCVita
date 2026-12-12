@@ -392,7 +392,7 @@ bool GpuHeap::addChunk(uint32_t minimum)
         sceKernelFreeMemBlock(uid);
         return false;
     }
-    Chunk* c = new Chunk{ uid, static_cast<uint8_t*>(base), size, {} };
+    Chunk* c = new Chunk{ uid, static_cast<uint8_t*>(base), size, {}, {} };
     c->addHole(0, size);
     m_chunks.push_back(c);
     m_totalBytes += size;
